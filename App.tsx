@@ -1005,6 +1005,17 @@ const App: React.FC = () => {
                 )}
               </div>
 
+              <p className="text-center text-sm text-ink/70 mt-5">
+                Billi saved you some math?{' '}
+                <a
+                  href={KOFI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-accent hover:opacity-80"
+                >
+                  <span className="underline underline-offset-2">Buy me a cookie</span> 🍪
+                </a>
+              </p>
 
               <button
                 onClick={() => setShowDetailedBreakdown(!showDetailedBreakdown)}
@@ -1118,18 +1129,6 @@ const App: React.FC = () => {
                   {copyFeedback ? 'Copied!' : 'Copy text'}
                 </button>
               </div>
-
-              <p className="text-center text-sm text-ink/70 mt-6">
-                Billi saved you some math?{' '}
-                <a
-                  href={KOFI_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-accent hover:opacity-80"
-                >
-                  <span className="underline underline-offset-2">Buy me a cookie</span> 🍪
-                </a>
-              </p>
             </div>
           )}
         </main>
@@ -1144,7 +1143,7 @@ const App: React.FC = () => {
             <button
               onClick={step === 5 ? () => window.location.reload() : nextStep}
               disabled={step === 1 && friends.length < 2}
-              className={`flex-[2] py-3.5 rounded-xl font-medium transition-all ${(step === 1 && friends.length < 2) ? 'bg-surface text-ink/50 cursor-not-allowed' : 'bg-accent text-on-accent hover:opacity-90 active:scale-[0.98]'}`}
+              className={`${step === 5 ? 'flex-1' : 'flex-[2]'} py-3.5 rounded-xl font-medium transition-all ${(step === 1 && friends.length < 2) ? 'bg-surface text-ink/50 cursor-not-allowed' : step === 5 ? 'bg-porcelaine/25 dark:bg-surface text-ink/80 hover:bg-porcelaine/40 dark:hover:bg-porcelaine/25 hover:text-ink' : 'bg-accent text-on-accent hover:opacity-90 active:scale-[0.98]'}`}
             >
               {step === 5 ? 'New bill' : step === 1 && friends.length < 2 ? 'Add at least 2 people' : nextPlaceToAssign ? `Next: ${nextPlaceToAssign.name}` : 'Next'}
             </button>
