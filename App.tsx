@@ -98,6 +98,7 @@ const App: React.FC = () => {
       updatedFriends = updatedFriends.map(f => f.id === friend.partnerId ? { ...f, partnerId: undefined } : f);
     }
     setFriends(updatedFriends);
+    if (linkingFriendId === id) setLinkingFriendId(null);
     setItems(items.map(item => ({
       ...item,
       sharedWith: item.sharedWith.filter(fid => fid !== id)
@@ -122,6 +123,8 @@ const App: React.FC = () => {
       setFriends(friends.map(f => {
         if (f.id === id) return { ...f, partnerId: linkingFriendId };
         if (f.id === linkingFriendId) return { ...f, partnerId: id };
+        // Clear stale links so nobody stays paired with someone who was just re-linked
+        if (f.partnerId === id || f.partnerId === linkingFriendId) return { ...f, partnerId: undefined };
         return f;
       }));
       setLinkingFriendId(null);
@@ -672,7 +675,10 @@ const App: React.FC = () => {
                     <button onClick={() => {
                         if (editingItemName && editingItemPrice) { 
                           const price = parseFloat(editingItemPrice);
-                          const customRate = editingItemTaxCategory === TaxCategory.CUSTOM ? (parseFloat(editingItemCustomTaxRate) / 100) : undefined;
+                          const parsedCustomRate = parseFloat(editingItemCustomTaxRate);
+                          const customRate = editingItemTaxCategory === TaxCategory.CUSTOM
+                            ? (Number.isFinite(parsedCustomRate) ? parsedCustomRate / 100 : 0)
+                            : undefined;
                           
                           if (editingItemId) {
                             updateItem(editingItemId, {
@@ -706,7 +712,7 @@ const App: React.FC = () => {
                       <div>
                         <p className="font-bold text-slate-800 text-sm">{item.name}</p>
                         <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${item.isTaxIncluded ? 'bg-indigo-50 text-indigo-600' : 'bg-blue-100 text-blue-700'}`}>
-                          {item.isTaxIncluded ? 'Tax Included' : `${item.taxCategory === TaxCategory.CUSTOM ? (item.customTaxRate! * 100).toFixed(0) : (getItemTaxRate(item) * 100).toFixed(0)}% Tax`}
+                          {item.isTaxIncluded ? 'Tax Included' : `${Number((getItemTaxRate(item) * 100).toFixed(2))}% Tax`}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1052,7 +1058,8 @@ const App: React.FC = () => {
                           
                           // Proportional tip for this friend in this venue
                           const venueSubtotal = calculateItemTotals(venueItems).total;
-                          const tipShare = venueSubtotal > 0 ? (subtotalWithTax / venueSubtotal) * vt.effectiveTip : 0;
+                          const netAdjustment = vt.effectiveTip - vt.effectiveDiscount;
+                          const tipShare = venueSubtotal > 0 ? (subtotalWithTax / venueSubtotal) * netAdjustment : 0;
                           const totalForFriendInVenue = subtotalWithTax + tipShare;
 
                           return (
