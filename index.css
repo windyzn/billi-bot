@@ -9,6 +9,10 @@
   --ink: 84 41 22;          /* Espresso */
   --accent: 161 58 30;      /* Terre cuite */
   --on-accent: 254 250 240; /* Nuage de lait */
+  /* Solid stand-ins for Espresso at 50% / 30% over the page, so icon
+     strokes don't show darker where they overlap */
+  --ink-soft: 169 146 131;
+  --ink-faint: 203 187 175;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +23,8 @@
     --ink: 254 250 240;       /* Nuage de lait */
     --accent: 241 193 102;    /* Miel doré: Terre cuite fails as text on dark */
     --on-accent: 84 41 22;    /* Espresso */
+    --ink-soft: 149 136 126;  /* Nuage de lait at 50% over the page */
+    --ink-faint: 106 90 80;   /* Nuage de lait at 30% over the page */
   }
 }
 

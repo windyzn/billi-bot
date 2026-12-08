@@ -43,7 +43,7 @@ const WarningIcon = ({ className }: IconProps) => (
 // Shared class strings
 const inputCls = 'w-full bg-surface rounded-xl px-4 py-3 text-ink placeholder:text-ink/50 outline-none focus:ring-2 focus:ring-porcelaine transition-shadow';
 const labelCls = 'text-sm font-medium text-ink/70';
-const iconBtnCls = 'p-2 rounded-lg text-ink/50 hover:text-accent transition-colors';
+const iconBtnCls = 'p-2 rounded-lg text-ink-soft hover:text-accent transition-colors';
 const segmentCls = (active: boolean) =>
   `px-3 py-1.5 rounded-lg text-sm transition-colors ${active ? 'bg-miel text-espresso font-medium' : 'text-ink/70 hover:text-ink'}`;
 const chipCls = (selected: boolean) =>
@@ -494,12 +494,12 @@ const App: React.FC = () => {
               {v.name}
             </button>
             {isActive && (
-              <button onClick={() => startRenameVenue(v)} className="p-1.5 rounded-md text-espresso/60 hover:text-espresso" title="Rename" aria-label={`Rename ${v.name}`}>
+              <button onClick={() => startRenameVenue(v)} className="p-1.5 rounded-md text-espresso-on-miel hover:text-espresso" title="Rename" aria-label={`Rename ${v.name}`}>
                 <PencilIcon className="w-3 h-3" />
               </button>
             )}
             {isActive && canManage && v.id !== DEFAULT_VENUE_ID && (
-              <button onClick={() => removeVenue(v)} className="p-1.5 pr-2 rounded-md text-espresso/60 hover:text-terre" title="Remove place" aria-label={`Remove ${v.name}`}>
+              <button onClick={() => removeVenue(v)} className="p-1.5 pr-2 rounded-md text-espresso-on-miel hover:text-terre" title="Remove place" aria-label={`Remove ${v.name}`}>
                 <CloseIcon className="w-3 h-3" />
               </button>
             )}
@@ -958,7 +958,7 @@ const App: React.FC = () => {
                   ))
                 ) : (
                   <div className="text-center py-12">
-                    <BotIcon className="w-12 h-12 text-ink/30 mx-auto mb-3" />
+                    <BotIcon className="w-12 h-12 text-ink-faint mx-auto mb-3" />
                     <p className="text-ink/70">No transfers needed!</p>
                   </div>
                 )}
@@ -1067,7 +1067,7 @@ const App: React.FC = () => {
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                   Share
                 </button>
-                <button onClick={copyToClipboard} className="flex-1 flex items-center justify-center gap-2 bg-porcelaine/25 dark:bg-surface text-ink/80 py-3.5 rounded-xl hover:bg-porcelaine/40 dark:hover:bg-porcelaine/25 hover:text-ink active:scale-95 transition-all">
+                <button onClick={copyToClipboard} className="flex-1 flex items-center justify-center gap-2 bg-porcelaine/25 dark:bg-surface text-ink py-3.5 rounded-xl hover:bg-porcelaine/40 dark:hover:bg-porcelaine/25 active:scale-95 transition-all">
                   {copyFeedback ? (
                     <CheckIcon className="w-5 h-5" />
                   ) : (
