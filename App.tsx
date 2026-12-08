@@ -104,9 +104,31 @@ const App: React.FC = () => {
     }
   }, []);
 
-  const nextStep = () => setStep(s => Math.min(s + 1, 5));
-  const prevStep = () => setStep(s => Math.max(s - 1, 1));
-  const goToStep = (s: number) => setStep(s);
+  const hasUnassigned = (venueId: string) =>
+    items.some(i => i.venueId === venueId && i.sharedWith.length === 0);
+
+  // On the Split step, Next walks forward through any later places that
+  // still have unassigned items before moving on to Payments.
+  const activeIndex = venues.findIndex(v => v.id === activeVenueId);
+  const nextPlaceToAssign = step === 3
+    ? venues.slice(activeIndex + 1).find(v => hasUnassigned(v.id))
+    : undefined;
+
+  // Arriving at the Split step opens the first place (or a given one),
+  // not whichever place was last selected on the Items step.
+  const goToStep = (s: number, venueId?: string) => {
+    if (s === 3 && venues.length > 0) setActiveVenueId(venueId ?? venues[0].id);
+    setStep(s);
+  };
+  const nextStep = () => {
+    if (nextPlaceToAssign) {
+      setActiveVenueId(nextPlaceToAssign.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    goToStep(Math.min(step + 1, 5));
+  };
+  const prevStep = () => goToStep(Math.max(step - 1, 1));
 
   const addFriend = (name: string) => {
     const trimmedName = name.trim();
@@ -959,7 +981,7 @@ const App: React.FC = () => {
               {unassignedItems.length > 0 && (
                 <div className="mt-6">
                   {renderUnassignedWarning(unassignedItems, (
-                    <button onClick={() => goToStep(3)} className="font-medium underline underline-offset-2">Assign on the Split step</button>
+                    <button onClick={() => goToStep(3, unassignedItems[0]?.venueId)} className="font-medium underline underline-offset-2">Assign on the Split step</button>
                   ))}
                 </div>
               )}
@@ -982,6 +1004,7 @@ const App: React.FC = () => {
                   </div>
                 )}
               </div>
+
 
               <button
                 onClick={() => setShowDetailedBreakdown(!showDetailedBreakdown)}
@@ -1123,7 +1146,7 @@ const App: React.FC = () => {
               disabled={step === 1 && friends.length < 2}
               className={`flex-[2] py-3.5 rounded-xl font-medium transition-all ${(step === 1 && friends.length < 2) ? 'bg-surface text-ink/50 cursor-not-allowed' : 'bg-accent text-on-accent hover:opacity-90 active:scale-[0.98]'}`}
             >
-              {step === 5 ? 'New bill' : step === 1 && friends.length < 2 ? 'Add at least 2 people' : 'Next'}
+              {step === 5 ? 'New bill' : step === 1 && friends.length < 2 ? 'Add at least 2 people' : nextPlaceToAssign ? `Next: ${nextPlaceToAssign.name}` : 'Next'}
             </button>
           </div>
           <div className="flex justify-between items-center text-xs mt-4">
