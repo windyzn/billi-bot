@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { Friend, BillItem, TaxCategory, GST_RATE, PST_RATE, Venue } from './types';
+import { Friend, BillItem, TaxCategory, Venue } from './types';
 import { calculateIndividualCosts, solveDebts, solveDebtsUnoptimized, calculateItemTotals, getItemTaxRate } from './utils/finance';
 import StepProgress from './components/StepProgress';
 
@@ -186,11 +186,6 @@ const App: React.FC = () => {
       }
       return item;
     }));
-  };
-
-  const splitAllEvenly = () => {
-    const allFriendIds = friends.map(f => f.id);
-    setItems(items.map(item => ({ ...item, sharedWith: [...allFriendIds] })));
   };
 
   const activeVenue = useMemo(() => 
@@ -817,7 +812,6 @@ const App: React.FC = () => {
                   <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Who split what at {activeVenue.name}?</h2>
                   <button 
                     onClick={() => {
-                    const venueItems = items.filter(i => i.venueId === activeVenueId);
                     const allFriendIds = friends.map(f => f.id);
                     setItems(items.map(item => 
                       item.venueId === activeVenueId 
