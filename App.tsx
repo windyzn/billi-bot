@@ -51,6 +51,7 @@ const chipCls = (selected: boolean) =>
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 const DEFAULT_VENUE_ID = 'default';
+const KOFI_URL = 'https://ko-fi.com/omnompom';
 
 const App: React.FC = () => {
   const [step, setStep] = useState(1);
@@ -1075,6 +1076,18 @@ const App: React.FC = () => {
                   {copyFeedback ? 'Copied!' : 'Copy text'}
                 </button>
               </div>
+
+              <p className="text-center text-sm text-ink/70 mt-6">
+                Billi saved you some math?{' '}
+                <a
+                  href={KOFI_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-accent hover:opacity-80"
+                >
+                  <span className="underline underline-offset-2">Buy me a cookie</span> 🍪
+                </a>
+              </p>
             </div>
           )}
         </main>
@@ -1094,7 +1107,17 @@ const App: React.FC = () => {
               {step === 5 ? 'New bill' : step === 1 && friends.length < 2 ? 'Add at least 2 people' : 'Next'}
             </button>
           </div>
-          <p className="text-center text-xs text-ink/50 mt-4">made by wubdubs</p>
+          <div className="flex justify-between items-center text-xs mt-4">
+            <span className="text-ink/50">made by wubdubs</span>
+            <a
+              href={KOFI_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink/70 hover:text-accent transition-colors"
+            >
+              🍪 Buy me a cookie
+            </a>
+          </div>
         </footer>
       </div>
     </div>
