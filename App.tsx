@@ -36,6 +36,10 @@ const CheckIcon = ({ className }: IconProps) => (
   <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/></svg>
 );
 
+const WarningIcon = ({ className }: IconProps) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+);
+
 // Shared class strings
 const inputCls = 'w-full bg-surface rounded-xl px-4 py-3 text-ink placeholder:text-ink/50 outline-none focus:ring-2 focus:ring-porcelaine transition-shadow';
 const labelCls = 'text-sm font-medium text-ink/70';
@@ -394,6 +398,10 @@ const App: React.FC = () => {
     [items, activeVenueId]
   );
 
+  // Items nobody is assigned to: their cost is left out of everyone's share
+  const unassignedItems = useMemo(() => items.filter(i => i.sharedWith.length === 0), [items]);
+  const unassignedHere = activeVenueItems.filter(i => i.sharedWith.length === 0);
+
   const resetItemForm = () => {
     setEditingItemId(null);
     setEditingItemName('');
@@ -525,6 +533,18 @@ const App: React.FC = () => {
           + New place
         </button>
       ))}
+    </div>
+  );
+
+  const renderUnassignedWarning = (list: BillItem[], action?: React.ReactNode) => (
+    <div className="flex items-start gap-3 bg-miel/25 rounded-xl px-4 py-3 text-sm text-ink" role="status">
+      <WarningIcon className="w-4 h-4 mt-0.5 shrink-0" />
+      <p>
+        {list.length === 1
+          ? <><span className="font-medium">{list[0].name}</span> isn't assigned to anyone, so it's left out of everyone's share.</>
+          : <><span className="font-medium">{list.length} items</span> aren't assigned to anyone, so they're left out of everyone's share.</>}
+        {action && <> {action}</>}
+      </p>
     </div>
   );
 
@@ -767,6 +787,10 @@ const App: React.FC = () => {
                 )}
               </div>
 
+              {unassignedHere.length > 0 && activeVenueItems.length > 0 && (
+                <div className="mb-6">{renderUnassignedWarning(unassignedHere)}</div>
+              )}
+
               {activeVenueItems.length > 0 ? (
                 <div className="space-y-6">
                   {activeVenueItems.map(item => (
@@ -911,6 +935,14 @@ const App: React.FC = () => {
                   </p>
                 </div>
               </div>
+
+              {unassignedItems.length > 0 && (
+                <div className="mt-6">
+                  {renderUnassignedWarning(unassignedItems, (
+                    <button onClick={() => goToStep(3)} className="font-medium underline underline-offset-2">Assign on the Split step</button>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-8 space-y-3">
                 {activeSettlements.length > 0 ? (
