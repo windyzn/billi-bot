@@ -1067,7 +1067,7 @@ const App: React.FC = () => {
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                   Share
                 </button>
-                <button onClick={copyToClipboard} className="flex-1 flex items-center justify-center gap-2 bg-porcelaine text-espresso py-3.5 rounded-xl font-medium hover:opacity-90 active:scale-95 transition-all">
+                <button onClick={copyToClipboard} className="flex-1 flex items-center justify-center gap-2 bg-porcelaine/25 dark:bg-surface text-ink/80 py-3.5 rounded-xl hover:bg-porcelaine/40 dark:hover:bg-porcelaine/25 hover:text-ink active:scale-95 transition-all">
                   {copyFeedback ? (
                     <CheckIcon className="w-5 h-5" />
                   ) : (
@@ -1095,7 +1095,7 @@ const App: React.FC = () => {
         <footer className="px-6 pt-4 pb-6 bg-page border-t border-eau/30 sticky bottom-0 z-[60]">
           <div className="flex gap-3">
             {step > 1 && (
-              <button onClick={prevStep} className="flex-1 bg-porcelaine text-espresso font-medium py-3.5 rounded-xl hover:opacity-90 transition-all">
+              <button onClick={prevStep} className="flex-1 bg-porcelaine/25 dark:bg-surface text-ink/80 py-3.5 rounded-xl hover:bg-porcelaine/40 dark:hover:bg-porcelaine/25 hover:text-ink transition-all">
                 Back
               </button>
             )}
