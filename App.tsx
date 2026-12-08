@@ -564,7 +564,7 @@ const App: React.FC = () => {
           <StepProgress currentStep={step} onStepClick={goToStep} />
 
           <div className="mb-8 flex items-start gap-3">
-            <div className="w-9 h-9 rounded-full bg-miel text-espresso flex items-center justify-center shrink-0"><BotIcon className="w-5 h-5" /></div>
+            <BotIcon className="w-7 h-7 text-accent shrink-0 mt-0.5" />
             <p className="text-lg font-medium text-ink leading-snug pt-1">{getBotSpeech()}</p>
           </div>
 
