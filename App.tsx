@@ -835,8 +835,8 @@ const App: React.FC = () => {
                 <p className="text-center text-sm text-ink/70 py-4">No items for {activeVenue.name} yet. Add them on the Items step.</p>
               )}
 
-              <div className="mt-6 pt-6 border-t border-eau/40 space-y-6">
-                <section className="space-y-3">
+              <div className="mt-6 pt-6 border-t border-eau/40 divide-y divide-eau/40">
+                <section className="space-y-3 pb-6">
                   <div className="flex justify-between items-center gap-4">
                     <h2 className="font-heading text-lg text-ink">Tip</h2>
                     <div className="flex bg-page p-1 rounded-xl" role="group" aria-label="Tip mode">
@@ -873,7 +873,7 @@ const App: React.FC = () => {
                   )}
                 </section>
 
-                <section className="space-y-3">
+                <section className="space-y-3 pt-6">
                   <div className="flex justify-between items-center gap-4">
                     <h2 className="font-heading text-lg text-ink">Discount</h2>
                     <div className="flex bg-page p-1 rounded-xl" role="group" aria-label="Discount mode">
