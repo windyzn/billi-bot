@@ -48,6 +48,8 @@ const segmentCls = (active: boolean) =>
   `px-3 py-1.5 rounded-lg text-sm transition-colors ${active ? 'bg-miel text-espresso font-medium' : 'text-ink/70 hover:text-ink'}`;
 const chipCls = (selected: boolean) =>
   `px-3.5 py-2 rounded-xl text-sm transition-all active:scale-95 ${selected ? 'bg-miel text-espresso font-medium' : 'bg-surface text-ink/70 hover:text-ink'}`;
+const panelInputCls = inputCls.replace('bg-surface', 'bg-page');
+const panelChipCls = (selected: boolean) => chipCls(selected).replace('bg-surface', 'bg-page');
 const money = (n: number) => `$${n.toFixed(2)}`;
 
 const DEFAULT_VENUE_ID = 'default';
@@ -462,84 +464,104 @@ const App: React.FC = () => {
     }
   };
 
-  // Place tabs, shared by the Items and Split steps
-  const renderVenueTabs = (canManage: boolean) => (
-    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar mb-6 -mx-1 px-1 py-1">
-      {venues.map(v => {
-        const isActive = v.id === activeVenueId;
-        if (editingVenueId === v.id) {
-          return (
+  // Place tabs joined to a filled panel holding that place's content.
+  // Shared by the Items and Split steps.
+  const renderPlacePanel = (canManage: boolean, content: React.ReactNode) => {
+    const firstIsActive = venues[0]?.id === activeVenueId;
+    const tabInputCls = 'bg-surface rounded-t-xl px-4 py-2.5 text-sm w-36 outline-none focus:ring-2 focus:ring-inset focus:ring-porcelaine shrink-0';
+    return (
+      <div>
+        <div className="flex items-end gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Places">
+          {venues.map(v => {
+            const isActive = v.id === activeVenueId;
+            if (editingVenueId === v.id) {
+              return (
+                <input
+                  key={v.id}
+                  autoFocus
+                  type="text"
+                  aria-label="Place name"
+                  value={editVenueName}
+                  onChange={(e) => setEditVenueName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') finishRenameVenue(v);
+                    if (e.key === 'Escape') setEditingVenueId(null);
+                  }}
+                  onBlur={() => finishRenameVenue(v)}
+                  className={tabInputCls}
+                />
+              );
+            }
+            return (
+              <div
+                key={v.id}
+                className={`flex items-center shrink-0 rounded-t-xl transition-colors ${isActive ? 'bg-surface' : 'hover:bg-surface/50'}`}
+              >
+                <button
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveVenueId(v.id)}
+                  onDoubleClick={() => startRenameVenue(v)}
+                  className={`pl-4 ${isActive ? 'pr-1' : 'pr-4'} py-2.5 text-sm whitespace-nowrap rounded-t-xl ${isActive ? 'font-medium text-ink' : 'text-ink/70 hover:text-ink'}`}
+                >
+                  {v.name}
+                </button>
+                {isActive && (
+                  <button onClick={() => startRenameVenue(v)} className="p-1.5 rounded-md text-ink-soft hover:text-accent" title="Rename" aria-label={`Rename ${v.name}`}>
+                    <PencilIcon className="w-3 h-3" />
+                  </button>
+                )}
+                {isActive && canManage && v.id !== DEFAULT_VENUE_ID && (
+                  <button onClick={() => removeVenue(v)} className="p-1.5 rounded-md text-ink-soft hover:text-accent" title="Remove place" aria-label={`Remove ${v.name}`}>
+                    <CloseIcon className="w-3 h-3" />
+                  </button>
+                )}
+                {isActive && <span className="w-2.5" aria-hidden="true" />}
+              </div>
+            );
+          })}
+
+          {canManage && (isAddingVenue ? (
             <input
-              key={v.id}
               autoFocus
               type="text"
-              value={editVenueName}
-              onChange={(e) => setEditVenueName(e.target.value)}
+              placeholder="Place name"
+              aria-label="New place name"
+              value={newVenueName}
+              onChange={(e) => setNewVenueName(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') finishRenameVenue(v);
-                if (e.key === 'Escape') setEditingVenueId(null);
+                if (e.key === 'Enter' && newVenueName.trim()) {
+                  addVenue(newVenueName.trim());
+                  setIsAddingVenue(false);
+                  setNewVenueName('');
+                }
+                if (e.key === 'Escape') setIsAddingVenue(false);
               }}
-              onBlur={() => finishRenameVenue(v)}
-              className="bg-surface rounded-lg px-3 py-1.5 text-sm w-32 outline-none focus:ring-2 focus:ring-porcelaine shrink-0"
+              onBlur={() => {
+                if (newVenueName.trim()) addVenue(newVenueName.trim());
+                setIsAddingVenue(false);
+                setNewVenueName('');
+              }}
+              className={tabInputCls}
             />
-          );
-        }
-        return (
-          <div key={v.id} className={`flex items-center shrink-0 rounded-lg ${isActive ? 'bg-miel text-espresso' : ''}`}>
-            <button
-              onClick={() => setActiveVenueId(v.id)}
-              onDoubleClick={() => startRenameVenue(v)}
-              className={`pl-3 ${isActive ? 'pr-1' : 'pr-3'} py-1.5 text-sm whitespace-nowrap rounded-lg ${isActive ? 'font-medium' : 'text-ink/70 hover:text-ink'}`}
-            >
-              {v.name}
+          ) : (
+            <button onClick={() => setIsAddingVenue(true)} className="px-3 py-2.5 text-sm text-accent font-medium whitespace-nowrap hover:underline shrink-0">
+              + New place
             </button>
-            {isActive && (
-              <button onClick={() => startRenameVenue(v)} className="p-1.5 rounded-md text-espresso-on-miel hover:text-espresso" title="Rename" aria-label={`Rename ${v.name}`}>
-                <PencilIcon className="w-3 h-3" />
-              </button>
-            )}
-            {isActive && canManage && v.id !== DEFAULT_VENUE_ID && (
-              <button onClick={() => removeVenue(v)} className="p-1.5 pr-2 rounded-md text-espresso-on-miel hover:text-terre" title="Remove place" aria-label={`Remove ${v.name}`}>
-                <CloseIcon className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-        );
-      })}
+          ))}
+        </div>
 
-      {canManage && (isAddingVenue ? (
-        <input
-          autoFocus
-          type="text"
-          placeholder="Place name"
-          value={newVenueName}
-          onChange={(e) => setNewVenueName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && newVenueName.trim()) {
-              addVenue(newVenueName.trim());
-              setIsAddingVenue(false);
-              setNewVenueName('');
-            }
-            if (e.key === 'Escape') setIsAddingVenue(false);
-          }}
-          onBlur={() => {
-            if (newVenueName.trim()) addVenue(newVenueName.trim());
-            setIsAddingVenue(false);
-            setNewVenueName('');
-          }}
-          className="bg-surface rounded-lg px-3 py-1.5 text-sm w-32 outline-none focus:ring-2 focus:ring-porcelaine shrink-0"
-        />
-      ) : (
-        <button onClick={() => setIsAddingVenue(true)} className="px-3 py-1.5 text-sm text-accent font-medium whitespace-nowrap hover:underline shrink-0">
-          + New place
-        </button>
-      ))}
-    </div>
-  );
+        <div role="tabpanel" className={`bg-surface rounded-2xl p-5 ${firstIsActive ? 'rounded-tl-none' : ''}`}>
+          {content}
+        </div>
+      </div>
+    );
+  };
 
-  const renderUnassignedWarning = (list: BillItem[], action?: React.ReactNode) => (
-    <div className="flex items-start gap-3 bg-miel/25 rounded-xl px-4 py-3 text-sm text-ink" role="status">
-      <WarningIcon className="w-4 h-4 mt-0.5 shrink-0" />
+  // `onPanel` drops the fill so the warning doesn't become a box inside the place panel
+  const renderUnassignedWarning = (list: BillItem[], action?: React.ReactNode, onPanel = false) => (
+    <div className={`flex items-start gap-3 text-sm text-ink ${onPanel ? '' : 'bg-miel/25 rounded-xl px-4 py-3'}`} role="status">
+      <WarningIcon className={`w-4 h-4 mt-0.5 shrink-0 ${onPanel ? 'text-accent' : ''}`} />
       <p>
         {list.length === 1
           ? <><span className="font-medium">{list[0].name}</span> isn't assigned to anyone, so it's left out of everyone's share.</>
@@ -659,14 +681,12 @@ const App: React.FC = () => {
             </div>
           )}
 
-          {step === 2 && (
-            <div>
-              {renderVenueTabs(true)}
-
+          {step === 2 && renderPlacePanel(true, (
+            <>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <h2 className="font-heading text-lg text-ink">
-                    {editingItemId ? 'Edit item' : `Add to ${activeVenue.name}`}
+                    {editingItemId ? 'Edit item' : 'Add an item'}
                   </h2>
                   {editingItemId && (
                     <button onClick={resetItemForm} className="text-sm text-ink/70 hover:text-ink">Cancel</button>
@@ -678,7 +698,7 @@ const App: React.FC = () => {
                   aria-label="Item name"
                   value={editingItemName}
                   onChange={(e) => setEditingItemName(e.target.value)}
-                  className={inputCls}
+                  className={panelInputCls}
                 />
                 <div className="flex gap-2">
                   <div className="flex-[3] relative">
@@ -691,7 +711,7 @@ const App: React.FC = () => {
                       value={editingItemPrice}
                       onChange={(e) => setEditingItemPrice(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') saveItem(); }}
-                      className={`${inputCls} pl-8`}
+                      className={`${panelInputCls} pl-8`}
                     />
                   </div>
                   <select
@@ -707,7 +727,7 @@ const App: React.FC = () => {
                         setEditingItemTaxCategory(val as TaxCategory);
                       }
                     }}
-                    className={`${inputCls} flex-[2] px-3 text-sm`}
+                    className={`${panelInputCls} flex-[2] px-3 text-sm`}
                   >
                     <option value={TaxCategory.GST}>GST 5%</option>
                     <option value={TaxCategory.GST_PST}>GST+PST 12%</option>
@@ -726,7 +746,7 @@ const App: React.FC = () => {
                       aria-label="Custom tax percent"
                       value={editingItemCustomTaxRate}
                       onChange={(e) => setEditingItemCustomTaxRate(e.target.value)}
-                      className={`${inputCls} pr-10`}
+                      className={`${panelInputCls} pr-10`}
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-ink/50">%</span>
                   </div>
@@ -737,11 +757,11 @@ const App: React.FC = () => {
                 </button>
               </div>
 
-              <div className="mt-10">
+              <div className="mt-6 pt-4 border-t border-eau/40">
                 {activeVenueItems.length > 0 ? (
-                  <ul className="space-y-1">
+                  <ul className="space-y-1 -mx-2">
                     {activeVenueItems.map(item => (
-                      <li key={item.id} className={`flex justify-between items-center px-3 py-2.5 rounded-xl transition-colors ${editingItemId === item.id ? 'bg-miel/30' : ''}`}>
+                      <li key={item.id} className={`flex justify-between items-center px-2 py-2 rounded-xl transition-colors ${editingItemId === item.id ? 'bg-miel/40' : ''}`}>
                         <div className="min-w-0">
                           <p className="font-medium text-ink truncate">{item.name}</p>
                           <p className="text-xs text-ink/70">
@@ -761,16 +781,14 @@ const App: React.FC = () => {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-center text-sm text-ink/70 py-8">No items for {activeVenue.name} yet.</p>
+                  <p className="text-center text-sm text-ink/70 py-4">No items for {activeVenue.name} yet.</p>
                 )}
               </div>
-            </div>
-          )}
+            </>
+          ))}
 
-          {step === 3 && (
-            <div>
-              {renderVenueTabs(false)}
-
+          {step === 3 && renderPlacePanel(false, (
+            <>
               <div className="flex justify-between items-baseline gap-4 mb-4">
                 <h2 className="font-heading text-lg text-ink">Who had what?</h2>
                 {activeVenueItems.length > 0 && (
@@ -789,11 +807,11 @@ const App: React.FC = () => {
               </div>
 
               {unassignedHere.length > 0 && activeVenueItems.length > 0 && (
-                <div className="mb-6">{renderUnassignedWarning(unassignedHere)}</div>
+                <div className="mb-5">{renderUnassignedWarning(unassignedHere, undefined, true)}</div>
               )}
 
               {activeVenueItems.length > 0 ? (
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {activeVenueItems.map(item => (
                     <div key={item.id}>
                       <div className="flex justify-between items-baseline mb-2">
@@ -804,7 +822,7 @@ const App: React.FC = () => {
                         {friends.map(f => {
                           const selected = item.sharedWith.includes(f.id);
                           return (
-                            <button key={f.id} onClick={() => toggleShare(item.id, f.id)} className={chipCls(selected)} aria-pressed={selected}>
+                            <button key={f.id} onClick={() => toggleShare(item.id, f.id)} className={panelChipCls(selected)} aria-pressed={selected}>
                               {f.name}
                             </button>
                           );
@@ -814,71 +832,72 @@ const App: React.FC = () => {
                   ))}
                 </div>
               ) : (
-                <p className="text-center text-sm text-ink/70 py-8">No items for {activeVenue.name} yet.</p>
+                <p className="text-center text-sm text-ink/70 py-4">No items for {activeVenue.name} yet. Add them on the Items step.</p>
               )}
 
-              <section className="mt-12 space-y-4">
-                <div className="flex justify-between items-center gap-4">
-                  <h2 className="font-heading text-lg text-ink">Tip</h2>
-                  <div className="flex bg-surface p-1 rounded-xl" role="group" aria-label="Tip mode">
-                    <button onClick={() => updateVenue(activeVenueId, { tipMode: 'percent' })} className={segmentCls(activeVenue.tipMode === 'percent')}>%</button>
-                    <button onClick={() => updateVenue(activeVenueId, { tipMode: 'amount' })} className={segmentCls(activeVenue.tipMode === 'amount')}>$</button>
-                    <button onClick={() => updateVenue(activeVenueId, { tipMode: 'total' })} className={segmentCls(activeVenue.tipMode === 'total')}>From total</button>
-                  </div>
-                </div>
-
-                {activeVenue.tipMode === 'total' ? (
-                  <div className="space-y-2">
-                    <p className="text-sm text-ink/70">Enter the final total from the receipt and I'll work out the tip.</p>
-                    <div className="relative max-w-[220px] mx-auto">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-ink/50">$</span>
-                      <input type="number" inputMode="decimal" aria-label="Receipt total" value={activeVenue.manualGrandTotal || ''} onChange={(e) => updateVenue(activeVenueId, { manualGrandTotal: parseFloat(e.target.value) || 0 })} placeholder="Receipt total" className={`${inputCls} text-xl text-center pl-8 font-medium`} autoFocus />
+              <div className="mt-6 pt-6 border-t border-eau/40 space-y-6">
+                <section className="space-y-3">
+                  <div className="flex justify-between items-center gap-4">
+                    <h2 className="font-heading text-lg text-ink">Tip</h2>
+                    <div className="flex bg-page p-1 rounded-xl" role="group" aria-label="Tip mode">
+                      <button onClick={() => updateVenue(activeVenueId, { tipMode: 'percent' })} className={segmentCls(activeVenue.tipMode === 'percent')}>%</button>
+                      <button onClick={() => updateVenue(activeVenueId, { tipMode: 'amount' })} className={segmentCls(activeVenue.tipMode === 'amount')}>$</button>
+                      <button onClick={() => updateVenue(activeVenueId, { tipMode: 'total' })} className={segmentCls(activeVenue.tipMode === 'total')}>From total</button>
                     </div>
-                    <p className="text-center text-sm text-ink/70">
-                      Tip works out to <span className="font-medium text-ink">{money(calculations.venueTotals[activeVenueId].effectiveTip)}</span>
-                    </p>
                   </div>
-                ) : (
-                  <div className="relative max-w-[160px] mx-auto">
-                    {activeVenue.tipMode === 'amount' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-ink/50">$</span>}
+
+                  {activeVenue.tipMode === 'total' ? (
+                    <>
+                      <div className="relative">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/50">$</span>
+                        <input type="number" inputMode="decimal" aria-label="Receipt total" value={activeVenue.manualGrandTotal || ''} onChange={(e) => updateVenue(activeVenueId, { manualGrandTotal: parseFloat(e.target.value) || 0 })} placeholder="Final total on the receipt" className={`${panelInputCls} pl-8 font-medium`} autoFocus />
+                      </div>
+                      <p className="text-sm text-ink/70">
+                        Tip works out to <span className="font-medium text-ink">{money(calculations.venueTotals[activeVenueId].effectiveTip)}</span>
+                      </p>
+                    </>
+                  ) : (
+                    <div className="relative">
+                      {activeVenue.tipMode === 'amount' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/50">$</span>}
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        aria-label={activeVenue.tipMode === 'percent' ? 'Tip percent' : 'Tip amount'}
+                        value={activeVenue.tipMode === 'percent' ? activeVenue.tipPercent : (activeVenue.tip || '')}
+                        onChange={(e) => activeVenue.tipMode === 'percent' ? updateVenue(activeVenueId, { tipPercent: parseFloat(e.target.value) || 0 }) : updateVenue(activeVenueId, { tip: parseFloat(e.target.value) || 0 })}
+                        placeholder="0"
+                        className={`${panelInputCls} font-medium ${activeVenue.tipMode === 'amount' ? 'pl-8' : 'pr-10'}`}
+                      />
+                      {activeVenue.tipMode === 'percent' && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-ink/50">%</span>}
+                    </div>
+                  )}
+                </section>
+
+                <section className="space-y-3">
+                  <div className="flex justify-between items-center gap-4">
+                    <h2 className="font-heading text-lg text-ink">Discount</h2>
+                    <div className="flex bg-page p-1 rounded-xl" role="group" aria-label="Discount mode">
+                      <button onClick={() => updateVenue(activeVenueId, { discountMode: 'percent' })} className={segmentCls(activeVenue.discountMode === 'percent')}>%</button>
+                      <button onClick={() => updateVenue(activeVenueId, { discountMode: 'amount' })} className={segmentCls(activeVenue.discountMode === 'amount')}>$</button>
+                    </div>
+                  </div>
+                  <div className="relative">
+                    {activeVenue.discountMode === 'amount' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink/50">−$</span>}
                     <input
                       type="number"
                       inputMode="decimal"
-                      aria-label={activeVenue.tipMode === 'percent' ? 'Tip percent' : 'Tip amount'}
-                      value={activeVenue.tipMode === 'percent' ? activeVenue.tipPercent : (activeVenue.tip || '')}
-                      onChange={(e) => activeVenue.tipMode === 'percent' ? updateVenue(activeVenueId, { tipPercent: parseFloat(e.target.value) || 0 }) : updateVenue(activeVenueId, { tip: parseFloat(e.target.value) || 0 })}
+                      aria-label={activeVenue.discountMode === 'percent' ? 'Discount percent' : 'Discount amount'}
+                      value={activeVenue.discountMode === 'percent' ? (activeVenue.discountPercent || '') : (activeVenue.discount || '')}
+                      onChange={(e) => activeVenue.discountMode === 'percent' ? updateVenue(activeVenueId, { discountPercent: parseFloat(e.target.value) || 0 }) : updateVenue(activeVenueId, { discount: parseFloat(e.target.value) || 0 })}
                       placeholder="0"
-                      className={`${inputCls} text-xl text-center font-medium ${activeVenue.tipMode === 'amount' ? 'pl-8' : 'pr-9'}`}
+                      className={`${panelInputCls} font-medium ${activeVenue.discountMode === 'amount' ? 'pl-10' : 'pr-16'}`}
                     />
-                    {activeVenue.tipMode === 'percent' && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xl text-ink/50">%</span>}
+                    {activeVenue.discountMode === 'percent' && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-ink/50">% off</span>}
                   </div>
-                )}
-              </section>
-
-              <section className="mt-10 space-y-4">
-                <div className="flex justify-between items-center gap-4">
-                  <h2 className="font-heading text-lg text-ink">Discount</h2>
-                  <div className="flex bg-surface p-1 rounded-xl" role="group" aria-label="Discount mode">
-                    <button onClick={() => updateVenue(activeVenueId, { discountMode: 'percent' })} className={segmentCls(activeVenue.discountMode === 'percent')}>%</button>
-                    <button onClick={() => updateVenue(activeVenueId, { discountMode: 'amount' })} className={segmentCls(activeVenue.discountMode === 'amount')}>$</button>
-                  </div>
-                </div>
-                <div className="relative max-w-[160px] mx-auto">
-                  {activeVenue.discountMode === 'amount' && <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-ink/50">−$</span>}
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    aria-label={activeVenue.discountMode === 'percent' ? 'Discount percent' : 'Discount amount'}
-                    value={activeVenue.discountMode === 'percent' ? (activeVenue.discountPercent || '') : (activeVenue.discount || '')}
-                    onChange={(e) => activeVenue.discountMode === 'percent' ? updateVenue(activeVenueId, { discountPercent: parseFloat(e.target.value) || 0 }) : updateVenue(activeVenueId, { discount: parseFloat(e.target.value) || 0 })}
-                    placeholder="0"
-                    className={`${inputCls} text-xl text-center font-medium ${activeVenue.discountMode === 'amount' ? 'pl-10' : 'pr-16'}`}
-                  />
-                  {activeVenue.discountMode === 'percent' && <span className="absolute right-4 top-1/2 -translate-y-1/2 text-base text-ink/50">% off</span>}
-                </div>
-              </section>
-            </div>
-          )}
+                </section>
+              </div>
+            </>
+          ))}
 
           {step === 4 && (
             <div className="space-y-8">

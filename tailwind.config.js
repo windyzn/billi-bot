@@ -14,7 +14,6 @@ export default {
         'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
         // Fixed palette colours
         espresso: '#542916',
-        'espresso-on-miel': '#936636', // Espresso at 60% over Miel doré, solid
         eau: '#B79858',
         terre: '#A13A1E',
         porcelaine: '#88B8CE',
